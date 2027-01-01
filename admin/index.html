@@ -292,7 +292,7 @@ async function showWebsiteQueue(){
    const tr=el('tr');
    tr.append(el('td',{},el('b',{},q.product_name||'Untitled'),el('div',{class:'muted'},q.source_product_id?'Source: '+q.source_product_id:'New website product')));
    tr.append(el('td',{},q.category||'—'),el('td',{},'PKR '+Number(q.website_price||0).toLocaleString('en-PK')),el('td',{},el('span',{class:'pill'},q.status||'pending')),el('td',{},q.created_at?new Date(q.created_at).toLocaleDateString():'—'));
-   const actions=el('td',{},el('div',{class:'product-actions'},el('button',{class:'btn',onclick:()=>editQueueItem(q)},'Edit draft'),q.status==='pending'?el('button',{class:'btn primary',onclick:()=>publishQueueItem(q)},'Publish'):el('button',{class:'btn',disabled:true},'Published'),el('button',{class:'btn danger',onclick:()=>deleteQueueItem(q)},'Delete')));
+   const actions=el('td',{},el('div',{class:'product-actions'},el('button',{class:'btn',onclick:()=>editQueueItem(q)},'Edit draft'),el('button',{class:'btn primary',onclick:()=>publishQueueItem(q)},q.status==='pending'?'Publish':'Republish'),el('button',{class:'btn danger',onclick:()=>deleteQueueItem(q)},'Delete')));
    tr.append(actions);b.append(tr);
   });
   t.append(b);host.replaceChildren(el('div',{class:'tablewrap'},t));
