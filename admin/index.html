@@ -316,7 +316,11 @@ async function editQueueItem(q){
 async function publishQueueItem(q){
  if(!confirm('Publish “'+(q.product_name||'this product')+'” to the live website now?'))return;
  try{
-  const id=q.source_product_id||('web-'+crypto.randomUUID());
+  // New inventory products must use the web- prefix so the public storefront includes them.
+  // Preserve the original ID only when it already exists in the base storefront catalogue.
+  const sourceId=String(q.source_product_id||'');
+  const existsInBaseCatalogue=sourceId && products.some(p=>String(p.id)===sourceId);
+  const id=existsInBaseCatalogue?sourceId:(sourceId.startsWith('web-')?sourceId:'web-'+(sourceId||crypto.randomUUID()));
   const row={id,name:q.product_name,category:q.category||'Other',description:q.description||null,specs:q.specs||null,sku:q.payload?.sku||null,price:Number(q.website_price||0),sale:null,qty:q.payload?.qty??0,hidden:false,images:q.images||[]};
   await api('/rest/v1/ds_over','POST',row,{'Prefer':'resolution=merge-duplicates,return=minimal'});
   await api('/rest/v1/ds_publish_queue?id=eq.'+encodeURIComponent(q.id),'PATCH',{status:'published',published_at:new Date().toISOString(),published_product_id:id,updated_at:new Date().toISOString()});
