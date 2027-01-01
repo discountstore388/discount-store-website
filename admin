@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Store 388 Admin</title>
+<style>body{font:15px system-ui;max-width:700px;margin:auto;padding:12px}input,select,textarea,button{font:inherit;padding:8px;margin:3px 0;box-sizing:border-box}label,textarea,.f{display:block;width:100%}.r{display:flex;gap:6px;justify-content:space-between;border-bottom:1px solid #ddd;padding:6px 0}img{width:64px;height:64px;object-fit:cover}</style>
+<h2>Discount Store 388 Admin</h2><p id="msg"></p><main id="m"></main>
+<script src="../config.js"></script><script>
+const INV='https://axlqrwtbsqwziyzwwfbn.supabase.co/rest/v1/ds_web_products',IK='sb_publishable_BWWlazZQI4m7D3LVwdPJcw_wYpXW3BU';
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;
+let token=sessionStorage.getItem('t'),list=[],set;
+const h=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+async function api(path,method='GET',body,extra={}){const file=body instanceof Blob;const r=await fetch(WEB.url+path,{method,headers:{apikey:WEB.key,Authorization:'Bearer '+(token||WEB.key),...(file?{'Content-Type':body.type}:{'Content-Type':'application/json'}),Prefer:'return=representation',...extra},body:file?body:body&&JSON.stringify(body)});
+ if(r.status===401){logout();throw Error('Please log in again')}const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||d?.msg||d?.error_description||r.status);if(method==='PATCH'&&Array.isArray(d)&&!d.length)throw Error('Not saved: no record was updated. Log in again and check admin access.');return d}
+const run=f=>async e=>{e?.preventDefault?.();say('');try{await f(e)}catch(x){say(x.message)}};
+async function clean(urls){for(const u of urls){const used=await api('/rest/v1/ds_over?select=id&images=cs.'+encodeURIComponent('{"'+u+'"}'));if(!used.length)await api('/storage/v1/object/products','DELETE',{prefixes:[u.split('/').pop()]})}}
+async function stats(){const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Karachi'}),a=h('input',{type:'date',value:day(Date.now()-6*864e5)}),b=h('input',{type:'date',value:day(Date.now())}),out=h('div');
+ const show=run(async()=>{const r=await api('/rest/v1/rpc/ds_report','POST',{a:a.value,b:b.value}),by=Object.fromEntries(r.daily.map(x=>[x.d,x.u])),days=[];for(let t=Date.parse(a.value);t<=Date.parse(b.value);t+=864e5){const d=new Date(t).toISOString().slice(0,10);if(r['Tracking since']&&d>=r['Tracking since'])days.push(d)}
+  const max=Math.max(1,...Object.values(by));out.replaceChildren(...Object.entries(r).filter(([k,v])=>!Array.isArray(v)).map(([k,v])=>h('p',{textContent:k+': '+(v??'no data yet')})),h('h3',{textContent:'Daily unique visitors'}),...days.map(d=>h('div',{},d+' ('+(by[d]||0)+') ',h('span',{style:'display:inline-block;height:10px;background:#555;width:'+(by[d]||0)/max*50+'%'}))),...['Product views','Popular categories'].flatMap(k=>[h('h3',{textContent:k}),...r[k].map(x=>h('div',{textContent:x.k+': '+x.n}))]))});
+ a.onchange=b.onchange=show;$('m').replaceChildren(h('button',{textContent:'← Back',onclick:home}),...[7,30,90].map(n=>h('button',{textContent:n+' days',onclick:()=>{b.value=day(Date.now());a.value=day(Date.now()-(n-1)*864e5);show()}})),h('p',{},a,' to ',b),out);await show()}
+async function homepage(){const H=structuredClone(set.home||{});for(const k of ['banners','offers','off','hide','featured','nohome'])H[k]=H[k]||[];
+ const old=[...(H.slides||[]),...H.banners].map(b=>b.img),added=[],box=h('div'),page=new DOMParser().parseFromString(await (await fetch('../index.html')).text(),'text/html');
+ const defs=[...page.querySelectorAll('.slide img')].map(i=>({alt:i.alt,src:i.getAttribute('src')}));
+ H.slides=H.slides||[...defs.map(d=>({d:d.alt,on:!H.off.includes(d.alt)})),...H.banners];
+ const tick=(label,on,f)=>h('label',{},h('input',{type:'checkbox',checked:on,onchange:e=>f(e.target.checked)}),' '+label);
+ const flip=(k,v,on)=>{H[k]=H[k].filter(x=>x!==v);if(on)H[k].push(v)};
+ const text=(o,k,label)=>h('input',{value:o[k]||'',placeholder:label,className:'f',oninput:e=>o[k]=e.target.value.trim()});
+ function items(key,isBanner){return H[key].map((o,i,a)=>{const up=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp',onchange:run(async()=>{const n=crypto.randomUUID();say('Uploading...');await api('/storage/v1/object/products/'+n,'POST',up.files[0]);o.img=WEB.url+'/storage/v1/object/public/products/'+n;added.push(o.img);say('Uploaded. Press Save.');draw()})});
+  const src=o.img||defs.find(d=>d.alt===o.d)?.src,move=n=>()=>{if(i+n<0||i+n>=a.length)return;a.splice(i+n,0,...a.splice(i,1));if(isBanner)H.ordered=true;draw()};
+  return h('fieldset',{},...(isBanner?[h('legend',{textContent:o.d?'Default banner: '+o.d:'Added banner'}),src?h('img',{src}):'',up,o.d&&o.img?h('button',{textContent:'Use original image',onclick:()=>{delete o.img;draw()}}):'']:[]),text(o,'title','Heading'),text(o,'text','Description'),text(o,'link','Link (https://... or #products)'),tick('Enabled',o.on,v=>o.on=v),h('button',{textContent:'Move up',onclick:move(-1)}),h('button',{textContent:'Move down',onclick:move(1)}),h('button',{textContent:'Delete',onclick:()=>{a.splice(i,1);draw()}}))})}
+ const draw=()=>box.replaceChildren(h('h3',{textContent:'Banners (changes apply when you press Save homepage)'}),...items('slides',true),h('button',{textContent:'+ Banner',onclick:()=>{H.slides.push({on:true});draw()}}),
+  ...defs.filter(d=>!H.slides.some(o=>o.d===d.alt)).map(d=>h('button',{textContent:'Restore deleted: '+d.alt,onclick:()=>{H.slides.push({d:d.alt,on:true});draw()}})),
+  h('h3',{textContent:'Offers and discount sections'}),...items('offers'),h('button',{textContent:'+ Offer',onclick:()=>{H.offers.push({on:true});draw()}}),
+  h('h3',{textContent:'Sections shown'}),...Object.entries({categories:'Shop by Category',gift:'Gift set builder',featured:'Best Selling (featured)',new:'New Arrivals',trust:'Trust badges',promos:'Promo cards'}).map(([k,n])=>tick(n,!H.hide.includes(k),v=>flip('hide',k,!v))));
+ const q=h('input',{placeholder:'Search products',className:'f'}),rows=h('div'),find=()=>rows.replaceChildren(...list.filter(x=>val(x,'name').toLowerCase().includes(q.value.toLowerCase())).map(x=>h('div',{className:'r'},h('span',{textContent:val(x,'name')}),tick('Featured',H.featured.includes(x.o.id),v=>flip('featured',x.o.id,v)),tick('Hide on home',H.nohome.includes(x.o.id),v=>flip('nohome',x.o.id,v)))));
+ q.oninput=find;
+ $('m').replaceChildren(h('button',{textContent:'← Back',onclick:home}),box,h('h3',{textContent:'Homepage products'}),q,rows,h('button',{textContent:'Save homepage',onclick:run(async()=>{if(H.slides.some(b=>!b.d&&!b.img))throw Error('Every added banner needs an image');
+  if([...H.slides,...H.offers].some(b=>b.link&&!/^(https:\/\/|#)/.test(b.link)))throw Error('Links must start with https:// or #');
+  const out={...H};delete out.banners;delete out.off;
+  await api('/rest/v1/ds_settings?id=eq.1','PATCH',{home:out});set.home=structuredClone(out);const keep=out.slides.map(b=>b.img),gone=[...new Set([...old,...added])].filter(u=>u&&!keep.includes(u));old.splice(0,old.length,...keep);added.length=0;if(gone.length)await clean(gone);say('Saved')})}));draw();find()}
+function logout(){token=null;sessionStorage.clear();login()}
+function login(){const e=h('input',{type:'email',placeholder:'Email',className:'f'}),p=h('input',{type:'password',placeholder:'Password',className:'f'});
+ $('m').replaceChildren(h('form',{onsubmit:run(async()=>{const d=await api('/auth/v1/token?grant_type=password','POST',{email:e.value,password:p.value});token=d.access_token;sessionStorage.setItem('t',token);localStorage.ds_admin=1;await load()})},e,p,h('button',{textContent:'Log in'})))}
+async function load(){if(!await api('/rest/v1/rpc/ds_is_admin','POST',{})){logout();return say('Not authorised')}localStorage.ds_admin=1;
+ let inv=[],page;do{const r=await fetch(INV+'?select=id,name,category,price,description&order=name,id&limit=500&offset='+inv.length,{headers:{apikey:IK}});if(!r.ok)throw Error('Inventory products did not load');page=await r.json();inv.push(...page)}while(page.length===500);
+ const over=[];do{page=await api('/rest/v1/ds_over?select=*&order=id&limit=500&offset='+over.length);over.push(...page)}while(page.length===500);
+ const map=Object.fromEntries(over.map(o=>[o.id,o]));
+ list=[...inv.map(p=>({base:p,o:map[p.id]||{id:p.id,images:[]}})),...over.filter(o=>o.id.startsWith('web-')).map(o=>({base:{},o}))];
+ set=(await api('/rest/v1/ds_settings?select=*'))[0];home()}
+const val=(x,k)=>x.o[k]??x.base[k]??'';
+function home(){const d=h('input',{type:'number',min:0,value:set.delivery}),f=h('input',{type:'number',min:0,value:set.free_over??''}),q=h('input',{placeholder:'Search name or SKU',className:'f'}),c=h('select'),s=h('select'),rows=h('div');
+ c.append(new Option('All categories',''),...[...new Set(list.map(x=>val(x,'category')))].map(v=>new Option(v,v)));
+ s.append(new Option('All status',''),new Option('Published','0'),new Option('Unpublished','1'));
+ const draw=()=>rows.replaceChildren(...list.filter(x=>(val(x,'name')+' '+val(x,'sku')).toLowerCase().includes(q.value.toLowerCase())&&(!c.value||val(x,'category')===c.value)&&(!s.value||+!!x.o.hidden===+s.value)).map(x=>h('div',{className:'r'},h('span',{textContent:val(x,'name')+' · Rs. '+val(x,'price')+(x.o.hidden?' (unpublished)':'')}),h('button',{textContent:'Edit',onclick:()=>edit(x)}))));
+ q.oninput=c.onchange=s.onchange=draw;
+ $('m').replaceChildren(h('button',{textContent:'Log out',onclick:logout}),h('button',{textContent:'Analytics',onclick:run(stats)}),h('button',{textContent:'Homepage',onclick:run(homepage)}),h('h3',{textContent:'Delivery'}),h('label',{},'Charges ',d),h('label',{},'Free delivery from (blank = off) ',f),h('button',{textContent:'Save delivery',onclick:run(async()=>{const v={delivery:+d.value,free_over:f.value===''?null:+f.value};await api('/rest/v1/ds_settings?id=eq.1','PATCH',v);Object.assign(set,v);say('Saved')})}),
+ h('h3',{textContent:'All Products'}),h('button',{textContent:'+ Website-only product',onclick:()=>edit({base:{},o:{id:'web-'+crypto.randomUUID(),images:[],hidden:true}})}),q,c,s,rows);draw()}
+function edit(x){const o={...x.o,images:[...x.o.images]},web=o.id.startsWith('web-'),F={},pics=h('div');
+ const fields=[['name','Name'],['sku','SKU'],['category','Category'],['price','Website price'],['sale','Sale price'],['qty','Stock quantity (website-only)'],['description','Description'],['specs','Specifications']].map(([k,t])=>{F[k]=h(k==='description'||k==='specs'?'textarea':'input',{value:o[k]??'',placeholder:x.base[k]??'',className:'f'});if(k==='qty'&&!web)F[k].disabled=true;if(k==='price'||k==='sale'||k==='qty'){F[k].type='number';F[k].min=0}return h('label',{},t,F[k])});
+ const oos=h('input',{type:'checkbox',checked:!!o.hide_oos}),up0=[],pub=h('input',{type:'checkbox',checked:!o.hidden});
+ const draw=()=>pics.replaceChildren(...o.images.map((u,i)=>h('span',{},h('img',{src:u}),h('button',{textContent:i?'Make main':'Main',onclick:()=>{o.images.unshift(...o.images.splice(i,1));draw()}}),h('button',{textContent:'←',onclick:()=>{if(i){o.images.splice(i-1,0,...o.images.splice(i,1));draw()}}}),h('button',{textContent:'✕',onclick:()=>{o.images.splice(i,1);draw()}}))));
+ const up=h('input',{type:'file',multiple:true,accept:'image/jpeg,image/png,image/webp',onchange:run(async()=>{for(const f of [...up.files].slice(0,10-o.images.length)){const n=crypto.randomUUID();say('Uploading...');await api('/storage/v1/object/products/'+n,'POST',f);o.images.push(WEB.url+'/storage/v1/object/public/products/'+n);up0.push(o.images.at(-1));draw()}say('Uploaded. Press Save.')})});
+ const save=run(async()=>{for(const k in F){const v=F[k].value.trim();o[k]=v===''?null:k==='price'||k==='sale'||k==='qty'?+v:v}o.qty=o.qty||0;o.hide_oos=oos.checked;o.hidden=!pub.checked;
+  if(web&&(!o.name||o.price==null))throw Error('Name and price are required');
+  await api('/rest/v1/ds_over','POST',o,{Prefer:'resolution=merge-duplicates'});await clean([...x.o.images,...up0].filter(u=>!o.images.includes(u)));await load();say('Saved')});
+ $('m').replaceChildren(h('button',{textContent:'← Back',onclick:run(async()=>{await clean(up0);home()})}),...fields,h('label',{},pub,' Published'),web?h('label',{},oos,' Hide when out of stock'):'',h('p',{textContent:'Images (max 10). To replace one, remove it and upload.'}),up,pics,h('button',{textContent:'Save',onclick:save}));
+ if(web)$('m').append(h('button',{textContent:'Delete',onclick:run(async e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Click again to delete';return}await api('/rest/v1/ds_over?id=eq.'+o.id,'DELETE');await clean([...x.o.images,...up0]);await load()})}));draw()}
+if(!WEB.key)say('Add the website publishable key in config.js');else token?run(load)():login();
+</script>
