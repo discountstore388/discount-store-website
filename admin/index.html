@@ -76,7 +76,7 @@ function showProducts(){
    productImage(p,s=>{if(s)img.src=s;else img.alt='No picture'});
    cell.append(img,el('div',{},el('b',{},p.name||'Unnamed product'),el('small',{},'ID: '+p.id)));td.append(cell);tr.append(td);
    tr.append(el('td',{},p.category||'—'),el('td',{},'PKR '+Number(p.sale??p.price??0).toLocaleString('en-PK')));
-   tr.append(el('td',{},String((p.images||[]).length||((p.image)?1:0)||'—')));
+   const imageCount=el('td',{},String((p.images||[]).length||((p.image)?1:(p.isBaseProduct?'Loading…':'—'))));if(p.isBaseProduct&&!(p.images||[]).length&&!p.image)getLegacyImage(p.id).then(src=>imageCount.textContent=src?'1':'—').catch(()=>imageCount.textContent='—');tr.append(imageCount);
    tr.append(el('td',{},el('span',{class:'pill'},p.hidden?'Unpublished':'Published')));
    tr.append(el('td',{},el('button',{class:'btn primary',onclick:()=>editProduct(p)},'Edit product')));
    body.append(tr);
@@ -176,12 +176,12 @@ async function loadData(){
  const legacyUrl=LEGACY_PRODUCTS_URL+'?select=id,name,category,price,qty,in_stock&order=name,id&limit=1000';
  const lr=await fetch(legacyUrl,{headers:{apikey:LEGACY_PRODUCTS_KEY},cache:'no-store'});
  if(!lr.ok)throw Error('Could not read existing website products from the original catalogue ('+lr.status+').');
- const base=await lr.json();
+ let base=[],offset=0,page;do{const u=LEGACY_PRODUCTS_URL+'?select=id,name,category,price,qty,in_stock&order=name,id&limit=500&offset='+offset;const pr=await fetch(u,{headers:{apikey:LEGACY_PRODUCTS_KEY},cache:'no-store'});if(!pr.ok)throw Error('Could not read existing website products ('+pr.status+').');page=await pr.json();base.push(...page);offset+=500}while(page.length===500);
  const over=await api('/rest/v1/ds_over?select=*');
  const by=Object.fromEntries(over.map(x=>[x.id,x]));
  products=base.map(p=>{
   const x=by[p.id]||{};
-  return {...p,...x,id:p.id,name:x.name||p.name,category:x.category||p.category,price:Number(x.sale??x.price??p.price),qty:x.qty??p.qty??0,in_stock:p.in_stock,hidden:!!x.hidden,images:x.images||[],isBaseProduct:true};
+  return {...p,...x,id:p.id,name:x.name||p.name,category:x.category||p.category,price:Number(x.price??p.price),qty:x.qty??p.qty??0,in_stock:p.in_stock,hidden:!!x.hidden,images:x.images||[],isBaseProduct:true};
  });
  const known=new Set(products.map(p=>p.id));
  over.filter(x=>String(x.id).startsWith('web-')&&!known.has(x.id)).forEach(x=>products.push({...x,price:Number(x.sale??x.price??0),isBaseProduct:false}));
