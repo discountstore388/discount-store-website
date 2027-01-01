@@ -1,5 +1,39 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Store 388 Admin</title>
-<style>body{font:15px system-ui;max-width:700px;margin:auto;padding:12px}input,select,textarea,button{font:inherit;padding:8px;margin:3px 0;box-sizing:border-box}label,textarea,.f{display:block;width:100%}.r{display:flex;gap:6px;justify-content:space-between;border-bottom:1px solid #ddd;padding:6px 0}img{width:64px;height:64px;object-fit:cover}</style>
+<style>:root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e4e7ec;--brand:#172554;--accent:#2563eb;--surface:#fff;--bg:#f4f6fa;--green:#067647}
+*{box-sizing:border-box}
+body{margin:0!important;max-width:none!important;padding:34px clamp(16px,4vw,56px)!important;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body:before{content:"DISCOUNT STORE 388  /  MANAGEMENT";display:block;max-width:1180px;margin:0 auto 20px;color:#475467;font-size:12px;font-weight:800;letter-spacing:.13em}
+body>h2{max-width:1180px;margin:0 auto!important;padding:0 0 18px!important;border-bottom:1px solid var(--line);font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;color:#101828}
+#msg{position:sticky;top:10px;z-index:5;max-width:1180px;margin:14px auto!important;padding:10px 14px;border-radius:10px;background:#ecfdf3;color:var(--green);font-weight:650}
+#msg:empty{display:none}
+main#m{max-width:1180px;margin:18px auto!important;padding:24px!important;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px rgba(16,24,40,.05);min-height:65vh}
+#m>h3{margin:28px 0 14px;padding-top:18px;border-top:1px solid #eef0f3;font-size:18px;letter-spacing:-.02em;color:#1d2939}
+#m>h3:first-of-type{margin-top:24px}
+button{appearance:none;border:1px solid #d0d5dd!important;border-radius:9px!important;background:#fff!important;color:#344054!important;padding:10px 15px!important;margin:4px 6px 4px 0!important;font:600 13px/1.3 inherit!important;cursor:pointer;transition:.16s ease}
+button:hover{border-color:#98a2b3!important;background:#f8fafc!important;transform:translateY(-1px)}
+#m>button:nth-child(2){background:#eff6ff!important;border-color:#bfdbfe!important;color:#1d4ed8!important}
+input,select,textarea{font:inherit!important;color:#101828!important;background:#fff!important;border:1px solid #d0d5dd!important;border-radius:9px!important;padding:10px 12px!important;min-height:42px;outline:none;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+input:focus,select:focus,textarea:focus{border-color:#84adff!important;box-shadow:0 0 0 3px #dbeafe!important}
+label{display:block;width:100%;margin:10px 0;color:#344054;font-weight:600}
+label input:not([type=checkbox]),label textarea{display:block;width:100%;margin-top:6px}
+input[type=checkbox]{width:17px;height:17px;min-height:0;vertical-align:middle;accent-color:#2563eb}
+#m>label{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+#m>label input[type=number]{width:min(100%,240px)}
+#m>input.f{width:100%;margin:8px 0 10px}
+#m>select{min-width:175px;margin:3px 8px 12px 0}
+.r{display:flex;align-items:center;gap:14px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:9px 0;background:#fff}
+.r>span{font-weight:650;color:#344054;flex:1;min-width:0}
+.r label{width:auto;margin:0;font-size:13px;font-weight:550;white-space:nowrap}
+.r button{margin:0!important}
+fieldset{border:1px solid var(--line);border-radius:13px;padding:16px;margin:12px 0;background:#fcfcfd;min-width:0}
+legend{padding:0 7px;color:#344054;font-weight:700}
+fieldset img,img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line);vertical-align:middle}
+fieldset>label{margin:8px 0 12px}
+fieldset>input[type=file]{display:block;margin:12px 0}
+form{max-width:440px;padding:24px;border:1px solid var(--line);border-radius:14px;background:#fcfcfd}
+form button{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
+@media(max-width:700px){body{padding:20px 12px!important}main#m{padding:16px!important;border-radius:13px}.r{align-items:flex-start;flex-wrap:wrap}.r>span{flex-basis:100%}#m>select{width:100%;margin:5px 0}button{padding:10px 12px!important}}
+</style>
 <h2>Discount Store 388 Admin</h2><p id="msg"></p><main id="m"></main>
 <script src="../config.js"></script><script>
 const INV='https://axlqrwtbsqwziyzwwfbn.supabase.co/rest/v1/ds_web_products',IK='sb_publishable_BWWlazZQI4m7D3LVwdPJcw_wYpXW3BU';
