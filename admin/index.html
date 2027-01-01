@@ -15,6 +15,7 @@
 .uploadbox input{display:block;margin-top:10px;max-width:100%}
 .upload-hint{font-size:12px;color:#6b778b;margin-top:7px}
 .product-actions{display:flex;gap:7px;flex-wrap:wrap}
+.btn.danger{background:#fff1f0;color:#b42318;border:1px solid #f2b8b5}.btn.danger:hover{background:#ffe4e1}
 .tablewrap td{vertical-align:middle}
 @media(max-width:680px){.product-cell{min-width:190px}.image-editor{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -78,7 +79,7 @@ function showProducts(){
    tr.append(el('td',{},p.category||'—'),el('td',{},'PKR '+Number(p.sale??p.price??0).toLocaleString('en-PK')));
    const imageCount=el('td',{},String((p.images||[]).length||((p.image)?1:(p.isBaseProduct?'Loading…':'—'))));if(p.isBaseProduct&&!(p.images||[]).length&&!p.image)getLegacyImage(p.id).then(src=>imageCount.textContent=src?'1':'—').catch(()=>imageCount.textContent='—');tr.append(imageCount);
    tr.append(el('td',{},el('span',{class:'pill'},p.hidden?'Unpublished':'Published')));
-   tr.append(el('td',{},el('button',{class:'btn primary',onclick:()=>editProduct(p)},'Edit product')));
+   const action=el('td',{},el('div',{class:'product-actions'},el('button',{class:'btn primary',onclick:()=>editProduct(p)},'Edit product'),el('button',{class:'btn danger',onclick:()=>deleteProduct(p)},'Delete')));tr.append(action);
    body.append(tr);
   });
   t.append(body);rows.replaceChildren(el('div',{class:'tablewrap'},t));
@@ -87,6 +88,24 @@ function showProducts(){
  app.replaceChildren(head('Products','Existing website catalogue + new products',el('button',{class:'btn primary',onclick:()=>editProduct(null)},'+ Add Product')),el('div',{class:'notice'},'All existing website products are listed here. Open Edit product to change details or manage up to 10 pictures.'),el('div',{class:'toolbar'},search,status),rows);
  draw();
 }
+
+async function deleteProduct(p){
+ const label=p.name||p.id;
+ if(!window.confirm('Delete "'+label+'" from the live website? This action cannot be undone from this screen.'))return;
+ try{
+  if(String(p.id).startsWith('web-')){
+   await api('/rest/v1/ds_over?id=eq.'+encodeURIComponent(p.id),'DELETE',null,{'Prefer':'return=minimal'});
+  }else{
+   // The original catalogue belongs to a separate public catalogue table.
+   // Keep its source row intact and add a hidden override so it is removed from the storefront.
+   await api('/rest/v1/ds_over','POST',{id:p.id,hidden:true},{'Prefer':'resolution=merge-duplicates,return=minimal'});
+  }
+  products=products.filter(x=>x.id!==p.id);
+  showProducts();
+  say('Product removed from the live website.');
+ }catch(e){say('Could not delete product: '+e.message)}
+}
+
 function editProduct(p){
  const isNew=!p;
  let images=[...(p?.images||[])],files=[];
