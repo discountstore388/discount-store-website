@@ -19,6 +19,77 @@
 .tablewrap td{vertical-align:middle}
 @media(max-width:680px){.product-cell{min-width:190px}.image-editor{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Professional dashboard refresh */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#18243b;background:#f4f7fc}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f7fc;color:#18243b}
+.side{width:248px;padding:22px 14px;background:linear-gradient(180deg,#111c38 0%,#152443 100%);box-shadow:8px 0 30px #14213a12}
+.logo{display:flex;flex-direction:column;align-items:center;gap:7px;padding:5px 4px 27px;font-size:20px;letter-spacing:-.7px}
+.logo:before{content:'🛍';display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#ffffff14;font-size:25px}
+.logo span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9eacc7;font-weight:700}
+.navlabel{font-size:10px;letter-spacing:.14em;color:#8190ae;padding:13px 13px 7px}
+.nav button{padding:12px 13px;border-radius:10px;margin:4px 0;color:#cbd6e9;font-size:13px;transition:background .18s ease,transform .18s ease}
+.nav button.active{background:linear-gradient(100deg,#2467e9,#287cf2);box-shadow:0 7px 18px #2467e955;color:#fff}
+.nav button:hover{background:#ffffff12;color:#fff;transform:translateX(2px)}
+.top{left:248px;height:72px;padding:0 30px;background:#fff;border-bottom:1px solid #e9edf4;box-shadow:0 3px 12px #18243b05}
+.top>span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#f4f6fa;color:#33415b;cursor:pointer}
+.search{height:42px;width:min(480px,55vw);background:#f5f7fb;border:1px solid #edf0f5;border-radius:11px;padding:0 15px;font:500 13px Inter, sans-serif;outline:none}
+.search:focus{border-color:#8eb4ff;box-shadow:0 0 0 3px #2563eb14}
+.admin{display:flex;align-items:center;gap:10px;font-size:13px;color:#26334b}
+.admin:before{content:'A';display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#dceaff,#b8d2ff);color:#2257ae;font-weight:800}
+.main{margin:72px 0 0 248px;padding:29px 30px 42px;min-height:calc(100vh - 72px)}
+#app{max-width:1600px}
+.head{align-items:center;margin-bottom:23px}
+.head h1{font-size:27px;font-weight:800;letter-spacing:-1.1px;color:#15213a}
+.head .muted{font-size:13px;color:#78859a;margin-top:5px}
+.cards{gap:16px}
+.card,.panel{border:1px solid #e9edf4;border-radius:15px;box-shadow:0 5px 18px #18243b07}
+.card{padding:19px 20px;min-height:126px;overflow:hidden}
+.card small{font-size:12px;color:#75829a;font-weight:650}
+.card strong{font-size:25px;letter-spacing:-.7px;color:#17243d;margin-top:12px}
+.card .muted{font-size:11px;margin-top:5px}
+.bubble{width:43px;height:43px;right:17px;top:17px;border-radius:13px;font-size:19px}
+.rows{gap:16px;margin-top:16px}
+.panel{padding:20px}
+.panel h3{font-size:15px;font-weight:750;letter-spacing:-.25px;color:#1b2943;margin-bottom:17px}
+.placeholder{border:1px dashed #d7deea;border-radius:12px;background:#fafcff;color:#748198;padding:32px 18px;font-size:12px}
+.btn{border:1px solid #dce3ed;border-radius:9px;padding:10px 14px;font:600 12px Inter,sans-serif;transition:.15s ease}
+.btn:hover{border-color:#9bb9eb;background:#f7faff}
+.btn.primary{background:#2869e8;border-color:#2869e8;box-shadow:0 4px 10px #2869e82b}
+.btn.primary:hover{background:#1f5dd5}
+.tablewrap{border:1px solid #e9edf4;border-radius:12px;box-shadow:none}
+th{background:#f8faff;color:#7b879b;font-size:10px;letter-spacing:.07em}
+td{font-size:12px;color:#344158;padding:13px 12px}
+tr:last-child td{border-bottom:0}
+.pill{padding:5px 10px;border-radius:20px;font-size:10px;letter-spacing:.01em}
+.form{border-radius:15px;box-shadow:0 5px 18px #18243b07}
+#message{box-shadow:0 8px 24px #14213a1c;border:1px solid #dceee4}
+.dash-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:16px}
+.dash-panel{background:#fff;border:1px solid #e9edf4;border-radius:15px;padding:20px;box-shadow:0 5px 18px #18243b07;min-width:0}
+.dash-panel h3{font-size:15px;margin:0 0 16px;font-weight:750;letter-spacing:-.25px}
+.dash-panel .sub{font-size:11px;color:#8994a7;font-weight:500;margin-top:5px}
+.dash-empty{display:flex;align-items:center;justify-content:center;min-height:220px;text-align:center;background:linear-gradient(135deg,#f9fbff,#f5f8fd);border:1px dashed #d9e1ee;border-radius:12px;padding:22px;color:#718099;font-size:12px;line-height:1.7}
+.dash-empty b{display:block;color:#33415b;font-size:13px;margin-bottom:4px}
+.dash-category{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:20px;min-height:205px}
+.donut{width:145px;height:145px;border-radius:50%;position:relative;display:grid;place-items:center;margin:auto}
+.donut:after{content:'';position:absolute;inset:25px;border-radius:50%;background:#fff}
+.donut-center{position:relative;z-index:1;text-align:center;font-size:11px;color:#78859a}
+.donut-center strong{display:block;font-size:24px;color:#1c2942;letter-spacing:-1px}
+.legend{display:grid;gap:12px}
+.legend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#536078}
+.legend-row span:first-child{display:flex;align-items:center;gap:8px}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend-row b{color:#26334b;font-size:11px}
+.dash-bottom{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;margin-top:16px}
+.quick-links{display:grid;gap:9px}
+.quick-links button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#f8faff;border:1px solid #edf1f7;border-radius:10px;padding:12px;color:#344158;font:600 12px Inter,sans-serif;cursor:pointer}
+.quick-links button:hover{border-color:#b7cef6;background:#f2f7ff}
+.status-note{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:11px;background:#f5f8ff;color:#64738d;font-size:11px;line-height:1.6}
+.status-note strong{display:block;color:#2c3b56;font-size:12px;margin-bottom:2px}
+@media(max-width:1050px){.dash-grid,.dash-bottom{grid-template-columns:1fr}.dash-category{grid-template-columns:140px 1fr}}
+@media(max-width:680px){.side{width:68px;padding:12px 6px}.logo{font-size:0}.logo:before{content:'🛍';font-size:25px;width:42px;height:42px}.logo span,.navlabel,.nav button span{display:none}.nav button{justify-content:center;padding:12px 4px}.top{left:68px;height:60px;padding:0 12px}.main{margin:60px 0 0 68px;padding:17px 10px}.cards{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px;min-height:108px}.card strong{font-size:20px}.bubble{display:none}.head h1{font-size:23px}.dash-category{grid-template-columns:1fr}.dash-bottom{grid-template-columns:1fr}.dash-panel{padding:15px}}
+
 </style></head><body>
 <aside class="side"><div class="logo">🛍 Discount Store<span>Admin Panel</span></div><nav class="nav" id="nav"></nav></aside>
 <header class="top"><span style="font-size:22px">☰</span><input class="search" placeholder="Search products, orders..." id="globalSearch"><span class="admin">Admin　⌄</span></header>
@@ -39,7 +110,26 @@ function empty(title,desc){return el('div',{class:'placeholder'},el('b',{},title
 function table(headers,rows){const t=el('table'),th=el('tr');headers.forEach(x=>th.append(el('th',{},x)));t.append(el('thead',{},th));const body=el('tbody');rows.forEach(row=>{const tr=el('tr');row.forEach(x=>tr.append(el('td',{},x)));body.append(tr)});t.append(body);return el('div',{class:'tablewrap'},t)}
 function field(label,placeholder='',type='text',wide=false){const input=el('input',{type,placeholder});return {input,node:el('label',{class:'field'+(wide?' wide':'')},label,input)}}
 function form(title,fields,save){const box=el('section',{class:'form'},el('h3',{},title),el('div',{class:'formgrid'},fields.map(x=>x.node)),el('button',{class:'btn primary',onclick:async()=>{try{await save(fields.map(x=>x.input.value.trim()))}catch(e){say(e.message)}}},'Save'));return box}
-function showDashboard(){active='dashboard';nav();const count=products.length,visible=products.filter(x=>!x.hidden).length;app.replaceChildren(head('⌂ Dashboard',"Welcome back! Here's what's happening with your store today.",el('span',{class:'pill'},'Store overview')),el('div',{class:'cards'},card('Total Sales','—','▣','Sales data not connected'),card('Total Orders','—','🛒','Order data not connected'),card('Total Customers','—','♙','Customer data not connected'),card('Total Products',String(count),'▧',visible+' published products')),el('div',{class:'rows'},panel('▥ Sales Overview',empty('Sales chart will appear here','Connect order and sales records to display real trends.')),panel('◉ Top Categories',categorySummary())),el('div',{class:'rows three'},panel('▤ Recent Orders',empty('No order records yet','Orders will appear here after order management is connected.')),panel('★ Top Selling Products',empty('No sales ranking yet','Product sales data is not connected.')),panel('↗ Store Performance',el('div',{},el('p',{},'Visitors: Not tracked'),el('p',{},'Conversion rate: Not available'),el('p',{},'Returning customers: Not available'),el('p',{},'Average order value: Not available')))))}
+function showDashboard(){
+ active='dashboard';nav();
+ const count=products.length,visible=products.filter(x=>!x.hidden).length,hidden=count-visible;
+ const categoryCounts={};products.forEach(p=>{const c=p.category||'Other';categoryCounts[c]=(categoryCounts[c]||0)+1});
+ const entries=Object.entries(categoryCounts).sort((a,b)=>b[1]-a[1]);
+ const palette=['#2874e8','#ec5279','#55c982','#f5a640','#9251df','#27b6b0','#8292aa'];
+ const total=Math.max(1,count);let cursor=0;
+ const stops=entries.map(([k,v],i)=>{const a=cursor/total*100;cursor+=v;return palette[i%palette.length]+' '+a+'% '+(cursor/total*100)+'%'}).join(',');
+ const donut=el('div',{class:'donut',style:'background:conic-gradient('+(stops||'#e9eef6 0% 100%')+')'},el('div',{class:'donut-center'},el('strong',{},String(count)), 'Products'));
+ const legend=el('div',{class:'legend'});
+ entries.slice(0,6).forEach(([k,v],i)=>legend.append(el('div',{class:'legend-row'},el('span',{},el('i',{class:'legend-dot',style:'background:'+palette[i%palette.length]}),k),el('b',{},Math.round(v/total*100)+'%'))));
+ if(!entries.length)legend.append(el('div',{class:'muted'},'Product categories will appear here.'));
+ const categoryPanel=el('section',{class:'dash-panel'},el('h3',{},'◉  Top Categories'),el('div',{class:'dash-category'},donut,legend));
+ const salesPanel=el('section',{class:'dash-panel'},el('h3',{},'▥  Sales Overview'),el('div',{class:'dash-empty'},el('div',{},el('b',{},'Sales analytics are not connected yet'),'Real sales and order records will appear here after checkout and Inventory App integration.')));
+ const recent=el('section',{class:'dash-panel'},el('h3',{},'▤  Recent Orders'),el('div',{class:'dash-empty'},el('div',{},el('b',{},'No live order data connected'),'Order history will show here once website checkout saves orders to the database.')));
+ const queuePanel=el('section',{class:'dash-panel'},el('h3',{},'⇧  Website Publishing'),el('div',{class:'quick-links'},el('button',{onclick:()=>go('Website Queue')},'Open Pending Queue  →'),el('button',{onclick:()=>go('Products')},'Manage Website Products  →'),el('button',{onclick:newQueueDraft},'+ Create New Website Draft')));
+ const performance=el('section',{class:'dash-panel'},el('h3',{},'↗  Store Performance'),el('div',{class:'status-note'},el('div',{},el('strong',{},'Analytics connection pending'),'Visitor count, conversion rate and average order value will appear when analytics and order tracking are connected.')));
+ app.replaceChildren(head('Dashboard',"Welcome back! Here's what's happening with your store today.",el('span',{class:'pill'},'Live catalogue overview')),el('div',{class:'cards'},card('Total Products',String(count),'▧','Products in website catalogue'),card('Published Products',String(visible),'✓','Visible on the storefront'),card('Unpublished Products',String(hidden),'◌','Hidden from storefront'),card('Pending Website Drafts','—','⇧','Open Website Queue to review')),el('div',{class:'dash-grid'},salesPanel,categoryPanel),el('div',{class:'dash-bottom'},recent,queuePanel,performance));
+ api('/rest/v1/ds_publish_queue?select=id&status=eq.pending').then(rows=>{const c=app.querySelectorAll('.card strong')[3];if(c)c.textContent=String(rows.length)}).catch(()=>{});
+}
 function categorySummary(){const counts={};products.forEach(p=>{const c=p.category||'Uncategorised';counts[c]=(counts[c]||0)+1});return Object.keys(counts).length?table(['Category','Products'],Object.entries(counts).map(([k,v])=>[k,v])):empty('No categories yet','Product categories will appear here.')}
 function go(name){active=name.toLowerCase().replace(' ','');nav();if(name==='Dashboard')return showDashboard();if(name==='Products')return showProducts();if(name==='Website Queue')return showWebsiteQueue();if(name==='Reports')return showReports();if(name==='Appearance')return showAppearance();if(name==='Orders')return showOrders();if(name==='Customers')return showCustomers();if(name==='Inventory')return showInventory();if(name==='Categories')return showCategories();if(name==='Coupons')return showCoupons();if(name==='Social Media')return showSocial();if(name==='Settings')return showSettings();if(name==='Profile')return showProfile()}
 
