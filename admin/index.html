@@ -85,7 +85,7 @@ function showProducts(){
   t.append(body);rows.replaceChildren(el('div',{class:'tablewrap'},t));
  }
  search.addEventListener('input',draw);status.addEventListener('change',draw);
- app.replaceChildren(head('Products','Existing website catalogue + new products',el('button',{class:'btn primary',onclick:()=>editProduct(null)},'+ Add Product')),el('div',{class:'notice'},'All existing website products are listed here. Open Edit product to change details or manage up to 10 pictures.'),el('div',{class:'toolbar'},search,status),rows);
+ app.replaceChildren(head('Products','Existing website catalogue + new products',el('button',{class:'btn primary',onclick:newQueueDraft},'+ New Queue Draft')),el('div',{class:'notice'},'All existing website products are listed here. Open Edit product to change details or manage up to 10 pictures.'),el('div',{class:'toolbar'},search,status),rows);
  draw();
 }
 
@@ -188,6 +188,9 @@ async function addProductToQueue(p){
   say('Product added to Website Pending Queue. It is not published or changed on the live website.');
  }catch(e){say('Queue unavailable: '+e.message+'. Run admin/queue-schema.sql in Supabase first.')}
 }
+async function newQueueDraft(){
+ try{const rows=await api('/rest/v1/ds_publish_queue','POST',{product_name:'',category:'Other',website_price:0,description:'',specs:'',images:[],payload:{},status:'pending'},{'Prefer':'return=representation'});if(!rows?.[0])throw Error('Draft could not be created');editQueueItem(rows[0])}catch(e){say('Could not create draft: '+e.message+'. Check that admin/queue-schema.sql has been run in Supabase.')}
+}
 async function showWebsiteQueue(){
  active='websitequeue';nav();
  const host=el('div',{});app.replaceChildren(head('Website Pending Queue','Prepare products here before publishing them to the live storefront.',el('button',{class:'btn',onclick:showProducts},'← Products')),el('div',{class:'notice'},'Queue items are drafts. Adding or editing a queue item does not change the live website. Publishing is a separate action.'),host);
@@ -224,7 +227,7 @@ async function publishQueueItem(q){
  if(!confirm('Publish “'+(q.product_name||'this product')+'” to the live website now?'))return;
  try{
   const id=q.source_product_id||('web-'+crypto.randomUUID());
-  const row={id,name:q.product_name,category:q.category||'Other',description:q.description||null,specs:q.specs||null,price:Number(q.website_price||0),sale:null,qty:q.payload?.qty??0,hidden:false,images:q.images||[]};
+  const row={id,name:q.product_name,category:q.category||'Other',description:q.description||null,specs:q.specs||null,sku:q.payload?.sku||null,price:Number(q.website_price||0),sale:null,qty:q.payload?.qty??0,hidden:false,images:q.images||[]};
   await api('/rest/v1/ds_over','POST',row,{'Prefer':'resolution=merge-duplicates,return=minimal'});
   await api('/rest/v1/ds_publish_queue?id=eq.'+encodeURIComponent(q.id),'PATCH',{status:'published',published_at:new Date().toISOString(),published_product_id:id,updated_at:new Date().toISOString()});
   await loadData();say('Product published to the live website.');showWebsiteQueue();
