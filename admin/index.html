@@ -26,7 +26,7 @@
 <script src="../config.js"></script><script>
 const $=id=>document.getElementById(id),app=$('app'),msg=$('message');
 let token=sessionStorage.getItem('t')||'',products=[],settings={},active='dashboard';
-const menus=[['Dashboard','⌂'],['Products','▣'],['Orders','▤'],['Customers','♙'],['Inventory','▦'],['Categories','▧'],['Coupons','◇'],['Reports','▥'],['Social Media','◉'],['Settings','⚙'],['Appearance','◐'],['Profile','♙']];
+const menus=[['Dashboard','⌂'],['Products','▣'],['Website Queue','⇧'],['Orders','▤'],['Customers','♙'],['Inventory','▦'],['Categories','▧'],['Coupons','◇'],['Reports','▥'],['Social Media','◉'],['Settings','⚙'],['Appearance','◐'],['Profile','♙']];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function say(t){msg.textContent=t;msg.classList.add('show');setTimeout(()=>msg.classList.remove('show'),4500)}
 function el(tag,attrs={},...children){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==='class')n.className=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else n.setAttribute(k,v)});children.flat().forEach(c=>n.append(c instanceof Node?c:document.createTextNode(String(c))));return n}
@@ -41,7 +41,7 @@ function field(label,placeholder='',type='text',wide=false){const input=el('inpu
 function form(title,fields,save){const box=el('section',{class:'form'},el('h3',{},title),el('div',{class:'formgrid'},fields.map(x=>x.node)),el('button',{class:'btn primary',onclick:async()=>{try{await save(fields.map(x=>x.input.value.trim()))}catch(e){say(e.message)}}},'Save'));return box}
 function showDashboard(){active='dashboard';nav();const count=products.length,visible=products.filter(x=>!x.hidden).length;app.replaceChildren(head('⌂ Dashboard',"Welcome back! Here's what's happening with your store today.",el('span',{class:'pill'},'Store overview')),el('div',{class:'cards'},card('Total Sales','—','▣','Sales data not connected'),card('Total Orders','—','🛒','Order data not connected'),card('Total Customers','—','♙','Customer data not connected'),card('Total Products',String(count),'▧',visible+' published products')),el('div',{class:'rows'},panel('▥ Sales Overview',empty('Sales chart will appear here','Connect order and sales records to display real trends.')),panel('◉ Top Categories',categorySummary())),el('div',{class:'rows three'},panel('▤ Recent Orders',empty('No order records yet','Orders will appear here after order management is connected.')),panel('★ Top Selling Products',empty('No sales ranking yet','Product sales data is not connected.')),panel('↗ Store Performance',el('div',{},el('p',{},'Visitors: Not tracked'),el('p',{},'Conversion rate: Not available'),el('p',{},'Returning customers: Not available'),el('p',{},'Average order value: Not available')))))}
 function categorySummary(){const counts={};products.forEach(p=>{const c=p.category||'Uncategorised';counts[c]=(counts[c]||0)+1});return Object.keys(counts).length?table(['Category','Products'],Object.entries(counts).map(([k,v])=>[k,v])):empty('No categories yet','Product categories will appear here.')}
-function go(name){active=name.toLowerCase().replace(' ','');nav();if(name==='Dashboard')return showDashboard();if(name==='Products')return showProducts();if(name==='Reports')return showReports();if(name==='Appearance')return showAppearance();if(name==='Orders')return showOrders();if(name==='Customers')return showCustomers();if(name==='Inventory')return showInventory();if(name==='Categories')return showCategories();if(name==='Coupons')return showCoupons();if(name==='Social Media')return showSocial();if(name==='Settings')return showSettings();if(name==='Profile')return showProfile()}
+function go(name){active=name.toLowerCase().replace(' ','');nav();if(name==='Dashboard')return showDashboard();if(name==='Products')return showProducts();if(name==='Website Queue')return showWebsiteQueue();if(name==='Reports')return showReports();if(name==='Appearance')return showAppearance();if(name==='Orders')return showOrders();if(name==='Customers')return showCustomers();if(name==='Inventory')return showInventory();if(name==='Categories')return showCategories();if(name==='Coupons')return showCoupons();if(name==='Social Media')return showSocial();if(name==='Settings')return showSettings();if(name==='Profile')return showProfile()}
 
 const LEGACY_PRODUCTS_URL='https://axlqrwtbsqwziyzwwfbn.supabase.co/rest/v1/ds_web_products';
 const LEGACY_PRODUCTS_KEY='sb_publishable_BWWlazZQI4m7D3LVwdPJcw_wYpXW3BU';
@@ -79,7 +79,7 @@ function showProducts(){
    tr.append(el('td',{},p.category||'—'),el('td',{},'PKR '+Number(p.sale??p.price??0).toLocaleString('en-PK')));
    const imageCount=el('td',{},String((p.images||[]).length||((p.image)?1:(p.isBaseProduct?'Loading…':'—'))));if(p.isBaseProduct&&!(p.images||[]).length&&!p.image)getLegacyImage(p.id).then(src=>imageCount.textContent=src?'1':'—').catch(()=>imageCount.textContent='—');tr.append(imageCount);
    tr.append(el('td',{},el('span',{class:'pill'},p.hidden?'Unpublished':'Published')));
-   const action=el('td',{},el('div',{class:'product-actions'},el('button',{class:'btn primary',onclick:()=>editProduct(p)},'Edit product'),el('button',{class:'btn danger',onclick:()=>deleteProduct(p)},'Delete')));tr.append(action);
+   const action=el('td',{},el('div',{class:'product-actions'},el('button',{class:'btn primary',onclick:()=>editProduct(p)},'Edit product'),el('button',{class:'btn',onclick:()=>addProductToQueue(p)},'Send to Queue'),el('button',{class:'btn danger',onclick:()=>deleteProduct(p)},'Delete')));tr.append(action);
    body.append(tr);
   });
   t.append(body);rows.replaceChildren(el('div',{class:'tablewrap'},t));
@@ -177,6 +177,60 @@ function editProduct(p){
  }else if(p?.image&&!images.length){images.push(p.image)}
  renderImages();
 }
+
+
+async function addProductToQueue(p){
+ try{
+  const existing=await api('/rest/v1/ds_publish_queue?select=id,status&source_product_id=eq.'+encodeURIComponent(String(p.id))+'&status=eq.pending');
+  if(existing.length){say('This product is already in the pending queue.');return}
+  const row={source_product_id:String(p.id),product_name:p.name||'',category:p.category||'Other',website_price:Number(p.sale??p.price??0),description:p.description||'',specs:p.specs||'',images:p.images?.length?p.images:(p.image?[p.image]:[]),payload:{sku:p.sku||null,qty:p.qty??null},status:'pending'};
+  await api('/rest/v1/ds_publish_queue','POST',row);
+  say('Product added to Website Pending Queue. It is not published or changed on the live website.');
+ }catch(e){say('Queue unavailable: '+e.message+'. Run admin/queue-schema.sql in Supabase first.')}
+}
+async function showWebsiteQueue(){
+ active='websitequeue';nav();
+ const host=el('div',{});app.replaceChildren(head('Website Pending Queue','Prepare products here before publishing them to the live storefront.',el('button',{class:'btn',onclick:showProducts},'← Products')),el('div',{class:'notice'},'Queue items are drafts. Adding or editing a queue item does not change the live website. Publishing is a separate action.'),host);
+ try{
+  const items=await api('/rest/v1/ds_publish_queue?select=*&order=created_at.desc');
+  if(!items.length){host.replaceChildren(empty('Queue is empty','Open Products and choose “Send to Queue” to stage a product.'));return}
+  const t=el('table'),h=el('tr');['Product','Category','Website price','Status','Added','Actions'].forEach(x=>h.append(el('th',{},x)));t.append(el('thead',{},h));const b=el('tbody');
+  items.forEach(q=>{
+   const tr=el('tr');
+   tr.append(el('td',{},el('b',{},q.product_name||'Untitled'),el('div',{class:'muted'},q.source_product_id?'Source: '+q.source_product_id:'New website product')));
+   tr.append(el('td',{},q.category||'—'),el('td',{},'PKR '+Number(q.website_price||0).toLocaleString('en-PK')),el('td',{},el('span',{class:'pill'},q.status||'pending')),el('td',{},q.created_at?new Date(q.created_at).toLocaleDateString():'—'));
+   const actions=el('td',{},el('div',{class:'product-actions'},el('button',{class:'btn',onclick:()=>editQueueItem(q)},'Edit draft'),q.status==='pending'?el('button',{class:'btn primary',onclick:()=>publishQueueItem(q)},'Publish'):el('button',{class:'btn',disabled:true},'Published'),el('button',{class:'btn danger',onclick:()=>deleteQueueItem(q)},'Delete')));
+   tr.append(actions);b.append(tr);
+  });
+  t.append(b);host.replaceChildren(el('div',{class:'tablewrap'},t));
+ }catch(e){host.replaceChildren(empty('Pending Queue database is not connected',e.message+' Run the SQL setup file admin/queue-schema.sql in your website Supabase project, then refresh this page.'))}
+}
+async function editQueueItem(q){
+ const name=field('Website product name',q.product_name||''),category=field('Website category',q.category||''),price=field('Website price (PKR)',q.website_price??0,'number'),description=field('Website description',q.description||'','text',true),specs=field('Specifications',q.specs||'','text',true);
+ const images=[...(q.images||[])],files=[],gallery=el('div',{class:'image-editor'}),upload=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp',multiple:'multiple'}),counter=el('div',{class:'upload-hint'});
+ function draw(){gallery.replaceChildren();images.forEach((src,i)=>{const tile=el('div',{class:'image-tile'},el('img',{src,alt:'Product image'}),el('button',{onclick:()=>{images.splice(i,1);draw()}},'Remove'));gallery.append(tile)});files.forEach((file,i)=>{const im=el('img',{alt:file.name});const rd=new FileReader();rd.onload=()=>im.src=rd.result;rd.readAsDataURL(file);gallery.append(el('div',{class:'image-tile'},im,el('button',{onclick:()=>{files.splice(i,1);draw()}},'Remove')))});counter.textContent=(images.length+files.length)+' / 10 pictures'}
+ upload.addEventListener('change',()=>{for(const file of [...upload.files]){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){say('Use JPG, PNG or WEBP files up to 5 MB.');continue}if(images.length+files.length>=10){say('Maximum 10 pictures.');break}files.push(file)}upload.value='';draw()});
+ const box=el('section',{class:'form'},el('h3',{},'Edit pending website product'),el('div',{class:'notice'},'These changes stay in the queue until you press Publish.'),el('div',{class:'formgrid'},name.node,category.node,price.node,description.node,specs.node),el('b',{},'Product pictures'),upload,counter,gallery);
+ const save=el('button',{class:'btn primary',onclick:async()=>{save.disabled=true;try{
+  const finalImages=[...images];
+  for(const file of files){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path='queue/'+crypto.randomUUID()+'.'+ext;const r=await fetch(WEB.url+'/storage/v1/object/products/'+path,{method:'POST',headers:{apikey:WEB.key,Authorization:'Bearer '+token,'Content-Type':file.type,'x-upsert':'true'},body:file});if(!r.ok)throw Error('Picture upload failed ('+r.status+').');finalImages.push(WEB.url+'/storage/v1/object/public/products/'+path)}
+  const v={product_name:name.input.value.trim(),category:category.input.value.trim()||'Other',website_price:Number(price.input.value),description:description.input.value.trim(),specs:specs.input.value.trim(),images:finalImages,updated_at:new Date().toISOString()};
+  if(!v.product_name||!Number.isFinite(v.website_price)||v.website_price<0)throw Error('Enter a product name and valid website price.');
+  await api('/rest/v1/ds_publish_queue?id=eq.'+encodeURIComponent(q.id),'PATCH',v);say('Queue draft saved. Live website is unchanged.');showWebsiteQueue();
+ }catch(e){say(e.message);save.disabled=false}}},'Save Draft');
+ box.append(el('div',{class:'toolbar'},save,el('button',{class:'btn',onclick:showWebsiteQueue},'Cancel')));app.replaceChildren(head('Edit Queue Item','Draft changes are not live yet'),box);draw();
+}
+async function publishQueueItem(q){
+ if(!confirm('Publish “'+(q.product_name||'this product')+'” to the live website now?'))return;
+ try{
+  const id=q.source_product_id||('web-'+crypto.randomUUID());
+  const row={id,name:q.product_name,category:q.category||'Other',description:q.description||null,specs:q.specs||null,price:Number(q.website_price||0),sale:null,qty:q.payload?.qty??0,hidden:false,images:q.images||[]};
+  await api('/rest/v1/ds_over','POST',row,{'Prefer':'resolution=merge-duplicates,return=minimal'});
+  await api('/rest/v1/ds_publish_queue?id=eq.'+encodeURIComponent(q.id),'PATCH',{status:'published',published_at:new Date().toISOString(),published_product_id:id,updated_at:new Date().toISOString()});
+  await loadData();say('Product published to the live website.');showWebsiteQueue();
+ }catch(e){say('Publish failed: '+e.message)}
+}
+async function deleteQueueItem(q){if(!confirm('Delete this queue draft? The live website will not be changed.'))return;try{await api('/rest/v1/ds_publish_queue?id=eq.'+encodeURIComponent(q.id),'DELETE',null,{'Prefer':'return=minimal'});say('Queue draft deleted.');showWebsiteQueue()}catch(e){say(e.message)}}
 
 function showOrders(){app.replaceChildren(head('Orders','Manage order fulfilment, payment and delivery'),el('div',{class:'metricline'},card('All Orders','—','▤','No order data connected'),card('Pending','—','◷','Awaiting confirmation'),card('Completed','—','✓','Delivered orders')),empty('Order management','Order list, customer details, payment status, delivery status and order detail view will be available here once the website checkout/order data source is connected.'))}
 function showCustomers(){app.replaceChildren(head('Customers','Customer directory and contact management'),el('div',{class:'metricline'},card('Total Customers','—','♙','No customer data connected'),card('New Customers','—','＋','Not tracked'),card('Returning Customers','—','↻','Not tracked')),empty('Customer directory','Customer profiles, phone numbers, addresses, order history and notes will appear here when customer records are connected.'))}
