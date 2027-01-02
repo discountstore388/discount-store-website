@@ -573,7 +573,12 @@ $('cgview').onclick=()=>openCart(false);$('cgshop').onclick=()=>{$('cgadded').hi
 $('sort').onchange=$('instock').onchange=draw;
 function refresh(){$('featured').replaceChildren(...homeList().map(card));$('fresh').replaceChildren(...newest().filter(onHome).slice(0,5).map(card));cgOptions();drawCats();if(!$('cgpanel').hidden)cgRefresh();$('must').replaceChildren(new Option('No, you choose',''),...items.filter(p=>p.inStock).map(p=>new Option(p.name+' · '+rs(p.price),p.id)));
  const cats=[...new Set(items.map(p=>p.category))];$('gcats').replaceChildren(...cats.map(c=>{const b=btn(c,()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));b.setAttribute('aria-pressed','false');return b}));draw();cartDraw()}
-function openProduct(p){\n if(!p||p.id==null)return;\n try{sessionStorage.setItem('ds388ProductReturn',location.hash||'#home')}catch(e){}\n location.hash='product-'+encodeURIComponent(String(p.id));\n}\nfunction productDetail(id){
+function openProduct(p){
+ if(!p||p.id==null)return;
+ try{sessionStorage.setItem('ds388ProductReturn',location.hash||'#home')}catch(e){}
+ location.hash='product-'+encodeURIComponent(String(p.id));
+}
+function productDetail(id){
  const root=$('productdetail'),p=items.find(x=>String(x.id)===id);
  if(!p){root.replaceChildren(el('p','detail-loading',items.length?'Product not found.':'Loading product...'));return}
  const back=btn('← Back to Products',()=>{let h='#products';try{const v=sessionStorage.getItem('ds388ProductReturn');if(v&&/^(#products|#cat-[a-z0-9-]+|#new)$/.test(v))h=v}catch(e){}location.hash=h},'detail-back');
@@ -592,7 +597,10 @@ function openProduct(p){\n if(!p||p.id==null)return;\n try{sessionStorage.setIte
  if(descriptionItems.length){const list=el('ul','detail-description-list');descriptionItems.forEach(item=>list.append(el('li','',item)));description.append(list)}else description.textContent='No description available.';
  details.append(el('h2','detail-section-title','Product Description'),description);
  if(p.specs){const specs=el('div','detail-specs',typeof p.specs==='string'?p.specs:JSON.stringify(p.specs,null,2));details.append(el('h2','detail-section-title','Specifications'),specs)}
- const addButton=btn(p.inStock?'🛒 Add to Cart':'Out of Stock',()=>{add(p,1);addButton.textContent='✔ Added to Cart'},'add detail-add');addButton.disabled=!p.inStock;details.append(addButton);
+ let n=1;const max=p.qty>0?p.qty:99,num=el('b','detail-qty','1'),step=d=>{n=Math.min(max,Math.max(1,n+d));num.textContent=n;addButton.textContent='🛒 Add to Cart'};
+ const addButton=btn(p.inStock?'🛒 Add to Cart':'Out of Stock',()=>{add(p,n);addButton.textContent='✔ Added to Cart'},'add detail-add');addButton.disabled=!p.inStock;
+ if(p.inStock){const q=el('div','detail-qtyrow'),minus=btn('−',()=>step(-1)),plus=btn('+',()=>step(1));minus.setAttribute('aria-label','Decrease quantity');plus.setAttribute('aria-label','Increase quantity');q.style.cssText='display:flex;align-items:center;gap:14px;margin-top:20px';num.style.cssText='min-width:24px;text-align:center;font-size:17px';for(const b of [minus,plus])b.style.cssText='width:40px;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:20px;cursor:pointer';q.append(el('span','','Quantity'),minus,num,plus);details.append(q)}
+ details.append(addButton);
  gallery.append(thumbs);info.append(details);layout.append(gallery,info);root.replaceChildren(back,layout);
  const setImages=urls=>{
   const list=urls.filter(u=>typeof u==='string'&&u.trim());
