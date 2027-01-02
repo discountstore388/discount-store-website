@@ -323,14 +323,14 @@ async function showWebsiteQueue(){
  active='websitequeue';nav();
  const host=el('div',{});app.replaceChildren(head('Website Pending Queue','Prepare products here before publishing them to the live storefront.',el('button',{class:'btn',onclick:showProducts},'← Products')),el('div',{class:'notice'},'Queue items are drafts. Adding or editing a queue item does not change the live website. Publishing is a separate action.'),host);
  try{
-  const items=await api('/rest/v1/ds_publish_queue?select=*&order=created_at.desc');
-  if(!items.length){host.replaceChildren(empty('Queue is empty','Open Products and choose “Send to Queue” to stage a product.'));return}
+  const items=await api('/rest/v1/ds_publish_queue?select=*&status=eq.pending&order=created_at.desc');
+  if(!items.length){host.replaceChildren(empty('Queue is empty','Published products are in Products. Choose “Send to Queue” there to stage a product.'));return}
   const t=el('table'),h=el('tr');['Product','Category','Website price','Status','Added','Actions'].forEach(x=>h.append(el('th',{},x)));t.append(el('thead',{},h));const b=el('tbody');
   items.forEach(q=>{
    const tr=el('tr');
    tr.append(el('td',{},el('b',{},q.product_name||'Untitled'),el('div',{class:'muted'},q.source_product_id?'Source: '+q.source_product_id:'New website product')));
    tr.append(el('td',{},q.category||'—'),el('td',{},'PKR '+Number(q.website_price||0).toLocaleString('en-PK')),el('td',{},el('span',{class:'pill'},q.status||'pending')),el('td',{},q.created_at?new Date(q.created_at).toLocaleDateString():'—'));
-   const actions=el('td',{},el('div',{class:'product-actions'},el('button',{class:'btn',onclick:()=>editQueueItem(q)},'Edit draft'),el('button',{class:'btn primary',onclick:()=>publishQueueItem(q)},q.status==='pending'?'Publish':'Republish'),el('button',{class:'btn danger',onclick:()=>deleteQueueItem(q)},'Delete')));
+   const actions=el('td',{},el('div',{class:'product-actions'},el('button',{class:'btn',onclick:()=>editQueueItem(q)},'Edit draft'),el('button',{class:'btn primary',onclick:()=>publishQueueItem(q)},'Publish'),el('button',{class:'btn danger',onclick:()=>deleteQueueItem(q)},'Delete')));
    tr.append(actions);b.append(tr);
   });
   t.append(b);host.replaceChildren(el('div',{class:'tablewrap'},t));
@@ -362,7 +362,7 @@ async function publishQueueItem(q){
   const row={id,name:q.product_name,category:q.category||'Other',description:q.description||null,specs:q.specs||null,sku:q.payload?.sku||null,price:Number(q.website_price||0),sale:null,qty:q.payload?.qty??0,hidden:false,images:q.images||[]};
   await api('/rest/v1/ds_over','POST',row,{'Prefer':'resolution=merge-duplicates,return=minimal'});
   await api('/rest/v1/ds_publish_queue?id=eq.'+encodeURIComponent(q.id),'PATCH',{status:'published',published_at:new Date().toISOString(),published_product_id:id,updated_at:new Date().toISOString()});
-  await loadData();say('Product published to the live website.');showWebsiteQueue();
+  await loadData();say('Published. It is now in Products and removed from the queue.');showWebsiteQueue();
  }catch(e){say('Publish failed: '+e.message)}
 }
 async function deleteQueueItem(q){if(!confirm('Delete this queue draft? The live website will not be changed.'))return;try{await api('/rest/v1/ds_publish_queue?id=eq.'+encodeURIComponent(q.id),'DELETE',null,{'Prefer':'return=minimal'});say('Queue draft deleted.');showWebsiteQueue()}catch(e){say(e.message)}}
