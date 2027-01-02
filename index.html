@@ -502,7 +502,9 @@ function catOf(p){const c=p.category||'Other';if(c==='Sports'||c==='Steel Items'
 const catNames=()=>[...CATS.map(c=>c[0]),...[...new Set(items.map(catOf))].filter(n=>!CATS.some(c=>c[0]===n)).sort()];
 const inCat=n=>items.filter(p=>catOf(p)===n);
 // inventory ids start with the time the product was added, so newer ids sort later
-const added=p=>/^[0-9a-z]{12}$/.test(p.id)?p.id.slice(0,8):'',newest=()=>[...items].sort((a,b)=>added(b).localeCompare(added(a)));
+// when a product was added (ms): website uploads use the saved date or first picture's upload time; inventory ids start with their creation time
+const addedAt=(id,x)=>{if(id.startsWith('web-')){const d=Date.parse(x?.added_at);if(d)return d;const t=(x?.images||[]).map(u=>+(/\/(\d{13})-/.exec(u)||[])[1]).filter(Boolean);if(t.length)return Math.min(...t)}const s=id.replace(/^web-/,'');return/^[0-9a-z]{12}$/.test(s)?parseInt(s.slice(0,8),36):0};
+const newest=()=>[...items].sort((a,b)=>(b.added??addedAt(b.id))-(a.added??addedAt(a.id)));
 function draw(){const h=location.hash.slice(1),q=$('q').value.trim().toLowerCase();
  const cat=h.startsWith('cat-')?catNames().find(n=>slug(n)===h.slice(4))||'':'';
  let list=h==='new'?newest():items.slice();
@@ -779,6 +781,7 @@ $('cform').onsubmit=e=>{e.preventDefault();const f=$('cform'),m=$('cmsg'),v={};
 addEventListener('hashchange',route);
 const foot=document.querySelector('footer');foot.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash)route()});$('yr').textContent=Math.max(2026,new Date().getFullYear());
 function track(p){try{const W=window.WEB;if(!W?.key||localStorage.ds_admin)return;const v=localStorage.ds_v||(localStorage.ds_v=crypto.randomUUID());
+ fetch(W.url+'/rest/v1/rpc/ds_visit',{method:'POST',keepalive:true,headers:{apikey:W.key,'Content-Type':'application/json'},body:JSON.stringify({v,m:matchMedia('(max-width:767px)').matches})}).catch(()=>{});
  fetch(W.url+'/rest/v1/rpc/ds_track',{method:'POST',keepalive:true,headers:{apikey:W.key,'Content-Type':'application/json'},body:JSON.stringify({v,m:matchMedia('(max-width:767px)').matches,p:p?p.name:null,c:p?p.category:null})}).catch(()=>{})}catch(e){}}
 track();addEventListener('hashchange',()=>track());
 let SHIP={delivery:300,free_over:null};
@@ -787,7 +790,7 @@ async function overlay(list){const W=window.WEB;if(!W||!W.key)return list;
  const g=q=>fetch(W.url+'/rest/v1/'+q,{headers:{apikey:W.key},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status));
  try{const o=[];let pg;do{pg=await g('ds_over?select=*&order=id&limit=500&offset='+o.length);o.push(...pg)}while(pg.length===500);const vis=new Set();for(let i=0;i<list.length;i+=500)(await fetch(W.url+'/rest/v1/rpc/ds_visible',{method:'POST',headers:{apikey:W.key,'Content-Type':'application/json'},body:JSON.stringify({ids:list.slice(i,i+500).map(p=>p.id)})}).then(r=>r.ok?r.json():Promise.reject(r.status))).forEach(x=>vis.add(x));SHIP=(await g('ds_settings?select=*'))[0]||SHIP;
   const m=Object.fromEntries(o.map(x=>[x.id,x])),all=[...list,...o.filter(x=>x.id.startsWith('web-')).map(x=>({id:x.id,category:'Other',qty:x.qty||0,inStock:x.qty>0}))];
-  return all.filter(p=>(p.id.startsWith('web-')||vis.has(p.id))).map(p=>{const x=m[p.id];if(!x)return p;const r={...p};for(const k of ['name','category','description','specs'])if(x[k])r[k]=x[k];r.price=Number(x.sale??x.price??p.price);if(x.images.length){r.image=x.images[0];r.images=x.images}return r})}catch(e){console.warn('Website settings not loaded',e);return list}}
+  return all.filter(p=>(p.id.startsWith('web-')||vis.has(p.id))).map(p=>{const x=m[p.id];if(!x)return p;const r={...p,added:addedAt(p.id,x)};for(const k of ['name','category','description','specs'])if(x[k])r[k]=x[k];r.price=Number(x.sale??x.price??p.price);if(x.images.length){r.image=x.images[0];r.images=x.images}return r})}catch(e){console.warn('Website settings not loaded',e);return list}}
 const API='https://axlqrwtbsqwziyzwwfbn.supabase.co/rest/v1/ds_web_products',KEY='sb_publishable_BWWlazZQI4m7D3LVwdPJcw_wYpXW3BU';
 const get=q=>fetch(API+q,{headers:{apikey:KEY},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status));
 const sendRow=(table,row)=>fetch(API.replace('ds_web_products',table),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row),signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined}).then(r=>r.ok?'ok':r.status===409?'duplicate':'error').catch(()=>'error');
