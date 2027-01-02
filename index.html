@@ -575,8 +575,11 @@ function productDetail(id){
  const name=el('h1','detail-name',p.name),price=el('div','detail-price',rs(p.price));
  const stock=el('p','detail-stock',p.inStock?(p.qty>0?'In stock · '+p.qty+' available':'In stock'):'Out of stock');
  const description=el('div','detail-description');
- const rawDescription=Array.isArray(p.description)?p.description.join('\\n'):String(p.description||'').trim();
- const descriptionItems=rawDescription.split(/\\r?\\n+/).flatMap(line=>line.replace(/^\\s*(?:[-•*]|\\d+[.)])\\s*/,'').trim().split(/(?<=[.!?])\\s+(?=[A-Z0-9])/)).map(line=>line.trim()).filter(Boolean);
+ const rawDescription=Array.isArray(p.description)?p.description.join('\n'):String(p.description||'').trim();
+ const descriptionItems=rawDescription.split(/\r?\n+/).flatMap(line=>{
+  const cleaned=line.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,'').trim();
+  return cleaned?cleaned.split(/(?<=[.!?۔])\s+/).map(item=>item.trim()).filter(Boolean):[];
+ });
  if(descriptionItems.length){const list=el('ul','detail-description-list');descriptionItems.forEach(item=>list.append(el('li','',item)));description.append(list)}else description.textContent='No description available.';
  info.append(name,price,stock,el('h2','detail-section-title','Product Description'),description);
  if(p.specs){const specs=el('div','detail-specs',typeof p.specs==='string'?p.specs:JSON.stringify(p.specs,null,2));info.append(el('h2','detail-section-title','Specifications'),specs)}
