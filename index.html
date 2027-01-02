@@ -76,7 +76,7 @@ details{position:relative;background:var(--gd)}summary{list-style:none;min-width
 dialog{border:0;padding:18px;margin:0 0 0 auto;height:100%;max-height:100%;width:min(420px,100%);background:#fff;color:var(--fg)}dialog::backdrop{background:#0008}
 .line{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.line .pic img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
 .line .pic{width:64px;height:64px;border:1px solid var(--line);flex:none;font-size:0}.line span{flex:1;min-width:0}.line button{border:1px solid var(--line);border-radius:6px;width:28px}
-@media (max-width:1000px){#cats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.promos{grid-template-columns:1fr}}
+@media (max-width:760px){#cats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.promos{grid-template-columns:1fr}}
 @media (max-width:640px){.logo{font-size:21px}.logo svg{width:42px}#search{order:5;flex-basis:100%;margin:0}.act{min-width:40px}.act span.t{display:none}header .row{gap:8px}summary{min-width:0;padding-inline:12px}summary span{display:none}nav a{padding:12px}.grid{grid-template-columns:repeat(2,1fr)}#cats{gap:8px}.cat{font-size:12px}.top .hide{display:none}.logo{font-size:17px;gap:6px}.logo svg{width:34px}.logo small{font-size:11px}header .row{gap:6px}header .act{min-width:28px}.act i{font-size:20px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* refined navigation */
@@ -455,11 +455,13 @@ function card(p){
  const b=btn(p.inStock?'🛒 Add to Cart':'Out of stock',()=>{add(p,1);b.textContent='✔ Added'},'add');
  s.type='button';s.setAttribute('aria-label','View '+p.name);w.setAttribute('aria-label','Wishlist '+p.name);b.disabled=!p.inStock;
  visual(s,p);
+ s.addEventListener('click',()=>openProduct(p));
+ const title=el('h3','',p.name);title.addEventListener('click',()=>openProduct(p));title.style.cursor='pointer';
  const desc=el('p','card-desc',p.description||'');
  c.setAttribute('role','link');c.setAttribute('tabindex','0');c.setAttribute('aria-label','View product: '+p.name);
  c.addEventListener('click',e=>{if(e.target.closest('button.add,button.wish'))return;openProduct(p)});
  c.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();openProduct(p)}});
- c.append(s,el('h3','',p.name),el('b','',rs(p.price)),desc,b,w);
+ c.append(s,title,el('b','',rs(p.price)),desc,b,w);
  return c
 }
 const subtotal=()=>chosen().reduce((a,p)=>a+count(p)*p.price,0),fullPay=()=>document.querySelector('[name=pay]:checked').value==='full',discount=()=>fullPay()?Math.round(subtotal()*.05):0;
