@@ -570,7 +570,8 @@ $('cgorder').onclick=()=>{const b=$('cgorder');if(!gs||!gs.now)return;if(b.datas
 $('cgview').onclick=()=>openCart(false);$('cgshop').onclick=()=>{$('cgadded').hidden=true;location.hash='categories'};
 $('sort').onchange=$('instock').onchange=draw;
 function refresh(){$('featured').replaceChildren(...homeList().map(card));$('fresh').replaceChildren(...newest().filter(onHome).slice(0,5).map(card));cgOptions();drawCats();if(!$('cgpanel').hidden)cgRefresh();$('must').replaceChildren(new Option('No, you choose',''),...items.filter(p=>p.inStock).map(p=>new Option(p.name+' · '+rs(p.price),p.id)));
- const cats=[...new Set(items.map(p=>p.category))];$('gcats').replfunction productDetail(id){
+ const cats=[...new Set(items.map(p=>p.category))];$('gcats').replaceChildren(...cats.map(c=>{const b=btn(c,()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));b.setAttribute('aria-pressed','false');return b}));draw();cartDraw()}
+function productDetail(id){
  const root=$('productdetail'),p=items.find(x=>String(x.id)===id);
  if(!p){root.replaceChildren(el('p','detail-loading',items.length?'Product not found.':'Loading product...'));return}
  const back=btn('← Back to Products',()=>{let h='#products';try{const v=sessionStorage.getItem('ds388ProductReturn');if(v&&/^(#products|#cat-[a-z0-9-]+|#new)$/.test(v))h=v}catch(e){}location.hash=h},'detail-back');
