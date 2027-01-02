@@ -578,7 +578,8 @@ function productDetail(id){
  const rawDescription=Array.isArray(p.description)?p.description.join('\n'):String(p.description||'').trim();
  const descriptionItems=rawDescription.split(/\r?\n+/).flatMap(line=>{
   const cleaned=line.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,'').trim();
-  return cleaned?cleaned.split(/(?<=[.!?۔])\s+/).map(item=>item.trim()).filter(Boolean):[];
+  const sentenceStart=/(?<=[.!?۔])\s+|(?<=[a-z])\s+(?=(?:[A-Z][a-z]+(?:\s+[a-z]+){0,2}\s+(?:is|are|has|have|allows|helps|keeps|maintains|maintain|save|saves|offers|provides|features|comes|can|will|makes|made|designed|used|suitable|easy|perfect|ideal|best)\b|Eco friendly\b))/;
+  return cleaned?cleaned.split(sentenceStart).map(item=>item.trim()).filter(Boolean):[];
  });
  if(descriptionItems.length){const list=el('ul','detail-description-list');descriptionItems.forEach(item=>list.append(el('li','',item)));description.append(list)}else description.textContent='No description available.';
  info.append(name,price,stock,el('h2','detail-section-title','Product Description'),description);
