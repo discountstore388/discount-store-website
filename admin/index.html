@@ -171,7 +171,8 @@ function showVisitors(){
  app.replaceChildren(head('Visitors','How many people visited your website (Pakistan time)',el('button',{class:'btn',onclick:showVisitors},'Refresh')),host);
  visitStats().then(s=>{
   const rows=(list,label)=>list?.length?table([label,'Visitors','Page views','On mobile'],list.map(r=>[r.label,num(r.visitors),num(r.views),num(r.mobile)])):el('p',{class:'sub'},'No visits recorded yet.');
-  host.replaceChildren(box('Summary','eye',visitGrid(s)),box('Day by day (last 30 days)','chart',rows(s.days,'Date')),box('Month by month (last 12 months)','chart',rows(s.months,'Month')),el('p',{class:'sub'},'One visitor means one browser or phone. Your own admin browser is not counted.'));
+  const cityRows=list=>!s.cities?el('p',{class:'sub'},'To see cities, run the new admin/visitors-schema.sql in Supabase.'):list.length?table(['City','Visitors','Page views'],list.map(r=>[r.label,num(r.visitors),num(r.views)])):el('p',{class:'sub'},'No visits recorded yet.');
+  host.replaceChildren(box('Summary','eye',visitGrid(s)),box('Cities today','home',cityRows(s.cities_today)),box('Cities (last 30 days)','home',cityRows(s.cities)),box('Day by day (last 30 days)','chart',rows(s.days,'Date')),box('Month by month (last 12 months)','chart',rows(s.months,'Month')),el('p',{class:'sub'},'One visitor means one browser or phone. Your own admin browser is not counted.'));
  }).catch(e=>host.replaceChildren(visitError(e)));
 }
 function pending(done){if(!token)return;api('/rest/v1/ds_publish_queue?select=id&status=eq.pending').then(rows=>{let b=$('bell').querySelector('b');if(!b){b=el('b',{});$('bell').append(b)}b.textContent=rows.length;b.hidden=!rows.length;if(done)done(rows.length)}).catch(()=>{})}
